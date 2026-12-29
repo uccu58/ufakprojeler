@@ -1,18 +1,23 @@
-Bu eklenti, bilgisayarınızdaki varsayılan veya sizin seçtiğiniz bir ses giriş aygıtını dinlemenizi sağlar. Mikrofonlar, sanal ses kartları ve bilgisayarınızda bulunan diğer ses giriş aygıtlarıyla kullanılabilir.
+# Mikrofon Dinlemeyi Aç/Kapat (microphoneListenToggle)
 
-Eklenti, Windows'un Denetim Masası'nda bulunan **Dinle** özelliğini kısayol tuşlarıyla etkinleştirmenize veya devre dışı bırakmanıza olanak tanır. Böylece her seferinde Denetim Masası'ndaki ses ayarlarına girmenize gerek kalmaz.
+Bu NVDA eklentisi, bilgisayarınızdaki varsayılan veya sizin seçtiğiniz bir ses giriş aygıtını dinlemenizi sağlar. Mikrofonlar, sanal ses kartları ve bilgisayarınızda bulunan diğer ses giriş aygıtlarıyla kullanılabilir.
 
-**Kullanım**
+Eklenti, Windows'un Denetim Masası'nda bulunan **Bu aygıtı dinle** özelliğini kısayol tuşlarıyla etkinleştirmenize veya devre dışı bırakmanıza olanak tanır. Böylece her seferinde Denetim Masası'ndaki ses ayarlarına girmenize gerek kalmaz.
 
-Öncelikle NVDA menüsünden Tercihler bölümüne, ardından Girdi hareketleri bölümüne giderek eklentinin kısayol tuşlarını dilediğiniz gibi özelleştirebilirsiniz.
+## Varsayılan Kısayollar
 
-Eklentiyi kullanmak için:
+- **NVDA+Shift+M**: Mikrofon dinlemeyi aç/kapat
+- **NVDA+Shift+Alt+M**: Dinlenecek giriş aygıtını seç
 
-- İlk olarak, giriş aygıtı seçmek için atadığınız kısayol tuşuna basın ve listeden dinlemek istediğiniz aygıtı seçin.
-- Ardından, mikrofon dinleme özelliğini açıp kapatmak için atadığınız kısayol tuşunu kullanın.
-- Dinleme etkinleştirildiğinde, seçtiğiniz giriş aygıtından gelen sesi duyabilirsiniz.
-- Dinlemeyi kapatmak için aynı kısayol tuşuna tekrar basmanız yeterlidir.
+Kısayol tuşlarını NVDA menüsü > **Tercihler** > **Girdi hareketleri** bölümünden **Mikrofon Dinleme** kategorisi altında dilediğiniz gibi özelleştirebilirsiniz.
 
-**Önemli Uyarı**
+## Kullanım
 
-Dinleme özelliğini hoparlör üzerinden yüksek ses seviyesinde denemenizi önermiyoruz. Yüksek ses seviyesinde aşırı yankı oluşabilir. Bu durum eklentiden değil, Windows'un yerleşik Dinle özelliğinin çalışma biçiminden kaynaklanmaktadır.# ufakprojeler
+- Varsayılan mikrofonu dinlemek için doğrudan **NVDA+Shift+M** kısayolunu kullanabilirsiniz.
+- Farklı bir giriş aygıtı seçmek isterseniz **NVDA+Shift+Alt+M** kısayoluna basın ve açılan listeden dinlemek istediğiniz aygıtı seçip onaylayın.
+- Dinleme etkinleştirildiğinde, seçtiğiniz giriş aygıtından gelen ses varsayılan çalma aygıtına yönlendirilir.
+- Dinlemeyi kapatmak için **NVDA+Shift+M** kısayoluna tekrar basmanız yeterlidir.
+
+## Önemli Uyarı
+
+Dinleme özelliğini hoparlör üzerinden yüksek ses seviyesinde denemenizi önermiyoruz. Yüksek ses seviyesinde aşırı yankı (geri besleme) oluşabilir; kulaklık tercih edilmelidir. Bu durum eklentiden değil, Windows'un yerleşik **Dinle** özelliğinin çalışma biçiminden kaynaklanmaktadır.

@@ -1,22 +1,20 @@
 # -*- coding: UTF-8 -*-
-"""Toggle the Windows 'Listen to this device' setting for the default microphone.
+"""Core Audio helper for toggling Windows 'Listen to this device'.
 
-The setting is not exposed by a public high-level Windows API.  It is stored in
-the endpoint property store used by the Sound control-panel, so this plug-in uses
-the documented Core Audio COM interfaces to write that property store directly.
+The setting is not exposed by a public high-level Windows API. It is stored in
+the endpoint property store used by the Sound control panel, so this module uses
+documented Core Audio COM interfaces to update that property store directly.
 """
 from __future__ import annotations
 
 import ctypes
 import json
 import os
-from ctypes import POINTER, Structure, Union, byref, c_ulong, c_void_p, c_wchar_p
+from ctypes import POINTER, Structure, Union, c_ulong, c_void_p, c_wchar_p
 from ctypes.wintypes import LPWSTR, VARIANT_BOOL, WORD
 
 import addonHandler
-import globalPluginHandler
 import ui
-import wx
 from logHandler import log
 from comtypes import CLSCTX_INPROC_SERVER, COMMETHOD, GUID, HRESULT, IUnknown, CoCreateInstance
 from comtypes.automation import VARTYPE, VT_BOOL, VT_LPWSTR
@@ -32,11 +30,21 @@ eConsole = 0
 DEVICE_STATE_ACTIVE = 1
 STGM_READ = 0
 
-# Endpoint properties used by the Windows Sound control-panel's Listen tab.
+# Endpoint properties used by the Windows Sound control panel's Listen tab.
 _LISTEN_FMTID = GUID("{24DBB0FC-9311-4B3D-9CF0-18FF155639D4}")
 _FRIENDLY_NAME_FMTID = GUID("{A45C254E-DF1C-4EFD-8020-67D146A850E0}")
 _FRIENDLY_NAME_PID = 14
-_SETTINGS_FILE = os.path.join(os.path.dirname(__file__), "settings.json")
+
+
+def _get_settings_path() -> str:
+	try:
+		import globalVars
+		config_dir = getattr(globalVars.appArgs, "configPath", None)
+		if config_dir and os.path.isdir(config_dir):
+			return os.path.join(config_dir, "microphoneListenToggle.json")
+	except Exception:
+		pass
+	return os.path.join(os.path.dirname(__file__), "settings.json")
 
 
 class PROPERTYKEY(Structure):
@@ -117,8 +125,7 @@ def _default_device(enumerator, flow):
 
 
 def _endpoint_id(device):
-	value = device.GetId()
-	return value
+	return device.GetId()
 
 
 def _bool_from_variant(value):
@@ -127,16 +134,16 @@ def _bool_from_variant(value):
 	return False
 
 
-def _load_selected_device_id():
+def load_selected_device_id() -> str:
 	try:
-		with open(_SETTINGS_FILE, "r", encoding="utf-8") as file:
+		with open(_get_settings_path(), "r", encoding="utf-8") as file:
 			return str(json.load(file).get("deviceId", ""))
 	except (OSError, ValueError, TypeError):
 		return ""
 
 
-def set_selected_device_id(deviceId):
-	with open(_SETTINGS_FILE, "w", encoding="utf-8") as file:
+def set_selected_device_id(deviceId: str) -> None:
+	with open(_get_settings_path(), "w", encoding="utf-8") as file:
 		json.dump({"deviceId": deviceId}, file)
 
 
@@ -154,57 +161,50 @@ def get_capture_devices():
 	return devices
 
 
-class GlobalPlugin(globalPluginHandler.GlobalPlugin):
-	"""NVDA global plug-in that exposes a reassignable input gesture."""
-
-	scriptCategory = _("Mikrofon Dinleme")
-
-	__gestures = {
-		"kb:NVDA+shift+m": "toggleMicrophoneListening",
-	}
-
-	def script_toggleMicrophoneListening(self, gesture):
+def toggle_microphone_listening() -> None:
+	enumerator = CoCreateInstance(
+		_CLSID_MMDeviceEnumerator,
+		interface=IMMDeviceEnumerator,
+		clsctx=CLSCTX_INPROC_SERVER,
+	)
+	selectedId = load_selected_device_id()
+	microphone = None
+	if selectedId:
 		try:
-			enumerator = CoCreateInstance(
-				_CLSID_MMDeviceEnumerator,
-				interface=IMMDeviceEnumerator,
-				clsctx=CLSCTX_INPROC_SERVER,
-			)
-			selectedId = _load_selected_device_id()
-			microphone = enumerator.GetDevice(selectedId) if selectedId else _default_device(enumerator, eCapture)
-			store = _property_store(microphone)
-			enabledKey = _key(1)
-			# comtypes returns [out] values directly. Passing ``byref`` here causes
-			# the call to fail before Windows receives the setting change.
-			current = store.GetValue(enabledKey)
-			enabled = _bool_from_variant(current)
+			candidate = enumerator.GetDevice(selectedId)
+			if candidate.GetState() == DEVICE_STATE_ACTIVE:
+				microphone = candidate
+			else:
+				log.warning("Selected capture device is not active; falling back to default capture device")
+		except Exception:
+			log.warning("Selected capture device not found; falling back to default capture device")
 
-			if enabled:
-				# Clear both values so Windows stops the monitor path completely.
-				disabled = PROPVARIANT(VT_BOOL)
-				disabled.union.boolVal = False
-				store.SetValue(enabledKey, disabled)
-				store.Commit()
-				ui.message(_("Mikrofon dinleme kapatıldı"))
-				return
+	if microphone is None:
+		microphone = _default_device(enumerator, eCapture)
 
-			# Resolve both endpoints at trigger time: changing either default device is
-			# therefore automatically respected at the next activation.
-			playback = _default_device(enumerator, eRender)
-			playbackId = _endpoint_id(playback)
-			targetKey = _key(0)
-			target = PROPVARIANT(VT_LPWSTR)
-			target.union.pwszVal = playbackId
-			store.SetValue(targetKey, target)
-			active = PROPVARIANT(VT_BOOL)
-			active.union.boolVal = True
-			store.SetValue(enabledKey, active)
-			store.Commit()
-			ui.message(_("Mikrofon dinleme açıldı; varsayılan çalma aygıtına yönlendirildi"))
-		except Exception as error:
-			log.error("Microphone Listen Toggle failed", exc_info=True)
-			message = _("Mikrofon dinleme ayarı değiştirilemedi.\n\n%s") % error
-			ui.message(_("Mikrofon dinleme hatası"))
-			wx.CallAfter(wx.MessageBox, message, _("Mikrofon dinleme hatası"), wx.OK | wx.ICON_WARNING)
+	store = _property_store(microphone)
+	enabledKey = _key(1)
+	# comtypes returns [out] values directly.
+	current = store.GetValue(enabledKey)
+	enabled = _bool_from_variant(current)
 
-	script_toggleMicrophoneListening.__doc__ = _("Mikrofon dinlemeyi aç/kapat")
+	if enabled:
+		disabled = PROPVARIANT(VT_BOOL)
+		disabled.union.boolVal = False
+		store.SetValue(enabledKey, disabled)
+		store.Commit()
+		ui.message(_("Mikrofon dinleme kapatıldı"))
+		return
+
+	# Resolve endpoints at trigger time so default device changes are respected.
+	playback = _default_device(enumerator, eRender)
+	playbackId = _endpoint_id(playback)
+	targetKey = _key(0)
+	target = PROPVARIANT(VT_LPWSTR)
+	target.union.pwszVal = playbackId
+	store.SetValue(targetKey, target)
+	active = PROPVARIANT(VT_BOOL)
+	active.union.boolVal = True
+	store.SetValue(enabledKey, active)
+	store.Commit()
+	ui.message(_("Mikrofon dinleme açıldı; varsayılan çalma aygıtına yönlendirildi"))

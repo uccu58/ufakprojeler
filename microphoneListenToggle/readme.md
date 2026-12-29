@@ -1,17 +1,17 @@
-# Mikrofon Dinleme Aç/Kapat
+# Mikrofon Dinlemeyi Aç/Kapat
 
-NVDA'da **NVDA+Shift+M** tuşlarına basarak Windows'un varsayılan mikrofonu için
-"Bu aygıtı dinle" ayarını açar veya kapatır. Açıldığında ses, o andaki varsayılan
-çalma aygıtına yönlendirilir.
+Bu NVDA eklentisi, bilgisayarınızdaki varsayılan veya sizin seçtiğiniz bir ses giriş aygıtı için Windows'un **Bu aygıtı dinle** ayarını kısayol tuşlarıyla açar veya kapatır. Açıldığında ses, o andaki varsayılan çalma aygıtına yönlendirilir.
 
-Kısayolu NVDA menüsü > Tercihler > Girdi hareketleri içinden "Mikrofon dinlemeyi
-aç/kapat" eylemini bularak değiştirebilirsiniz.
+## Varsayılan Kısayollar
+
+- **NVDA+Shift+M**: Mikrofon dinlemeyi aç/kapat
+- **NVDA+Shift+Alt+M**: Dinlenecek giriş aygıtını seç
+
+Kısayolları NVDA menüsü > **Tercihler** > **Girdi hareketleri** içinden **Mikrofon Dinleme** kategorisi altında değiştirebilirsiniz.
 
 ## Notlar
 
-- İşlem Windows'un klasik Ses Denetim Masası'ndaki Kayıt > Özellikler > Dinle
-  ayarıyla aynıdır.
-- Mikrofon/ses sürücüsü bu Windows özelliğini desteklemiyorsa eklenti hata
-  açıklamasını bildirim penceresinde gösterir.
-- Hoparlör kullanırken geri besleme oluşabileceğinden kulaklık tercih edilmelidir.
-
+- İşlem Windows'un klasik Ses Denetim Masası'ndaki Kayıt > Özellikler > Dinle ayarıyla aynıdır.
+- Seçilen bir giriş aygıtı bilgisayardan çıkarılmışsa eklenti otomatik olarak varsayılan giriş aygıtına döner.
+- Mikrofon/ses sürücüsü bu Windows özelliğini desteklemiyorsa eklenti hata açıklamasını bildirim penceresinde gösterir.
+- Hoparlör kullanırken geri besleme (yankı) oluşabileceğinden kulaklık tercih edilmelidir.
